@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EventHub</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/animations.css">
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding-top: 50px;
+        }
+        .auth-card {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        .auth-left {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 3rem;
+        }
+        .auth-right {
+            padding: 3rem;
+        }
+        .form-control:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a0dbb 0%, #1e64e6 100%);
+        }
+        .social-login .btn {
+            border-radius: 50px;
+            font-weight: 500;
+        }
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .brand-logo a {
+            color: white;
+            text-decoration: none;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .validation-feedback {
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        .is-invalid {
+            border-color: #dc3545;
+        }
+        .is-valid {
+            border-color: #198754;
+        }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+        .loading-spinner {
+            display: none;
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+        .btn-loading .loading-spinner {
+            display: inline-block;
+        }
+        .btn-loading .btn-text {
+            display: none;
+        }
+    </style>
+</head>
+<body class="font-sans">
+    <!-- Toast Container for Notifications -->
+    <div class="toast-container"></div>
+
+    <!-- Auth Section -->
+    <section class="auth-container d-flex align-items-center justify-content-center">
+        <div class="container py-5">
+            <div class="brand-logo animate__animated animate__fadeInDown">
+                <a href="index.html">EventHub</a>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card auth-card overflow-hidden animate__animated animate__fadeInUp">
+                        <div class="row g-0">
+                            <div class="col-md-6 auth-left d-flex flex-column justify-content-center">
+                                <h2 class="fw-bold mb-4">Welcome Back to EventHub</h2>
+                                <p class="mb-4">Sign in to access your account and manage your events.</p>
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="fas fa-check-circle me-3"></i>
+                                    <span>Access your dashboard</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="fas fa-check-circle me-3"></i>
+                                    <span>Manage your events</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle me-3"></i>
+                                    <span>Connect with attendees</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 auth-right">
+                                <h3 class="fw-bold mb-4 text-center">Sign In to Your Account</h3>
+                                <form id="loginForm">
+                                    <div class="mb-3">
+                                        <label for="loginEmail" class="form-label">Email Address</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                            <input type="email" class="form-control" id="loginEmail" placeholder="Enter your email" required>
+                                        </div>
+                                        <div class="invalid-feedback validation-feedback"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="loginPassword" class="form-label">Password</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                            <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required>
+                                            <button class="btn btn-outline-secondary" type="button" id="toggleLoginPassword">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="invalid-feedback validation-feedback"></div>
+                                    </div>
+                                    <div class="mb-3 form-check">
+                                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                                        <label class="form-check-label" for="rememberMe">
+                                            Remember me
+                                        </label>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-4">
+                                        <div></div>
+                                        <a href="#" class="text-primary">Forgot password?</a>
+                                    </div>
+                                    <div class="d-grid mb-4">
+                                        <button type="submit" class="btn btn-primary py-2" id="loginBtn">
+                                            <span class="btn-text">Sign In</span>
+                                            <span class="spinner-border spinner-border-sm loading-spinner" role="status" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+                                    <div class="text-center mb-4">
+                                        <p>Or sign in with</p>
+                                        <div class="social-login d-flex justify-content-center gap-3">
+                                            <button type="button" class="btn btn-outline-primary social-btn" data-platform="facebook"><i class="fab fa-facebook-f"></i></button>
+                                            <button type="button" class="btn btn-outline-danger social-btn" data-platform="google"><i class="fab fa-google"></i></button>
+                                            <button type="button" class="btn btn-outline-info social-btn" data-platform="twitter"><i class="fab fa-twitter"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <p>Don't have an account? <a href="register.html" class="text-primary">Register here</a></p>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="successModalLabel">Login Successful!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                    <p class="mt-3">You have been successfully logged in. Redirecting to your dashboard...</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <a href="dashboard.html" class="btn btn-primary">Go to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginForm = document.getElementById('loginForm');
+            const emailInput = document.getElementById('loginEmail');
+            const passwordInput = document.getElementById('loginPassword');
+            const rememberMeInput = document.getElementById('rememberMe');
+            const loginBtn = document.getElementById('loginBtn');
+            const togglePasswordBtn = document.getElementById('toggleLoginPassword');
+            const socialButtons = document.querySelectorAll('.social-btn');
+            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+            
+            // Check if user was remembered
+            const savedEmail = localStorage.getItem('rememberedEmail');
+            if (savedEmail) {
+                emailInput.value = savedEmail;
+                rememberMeInput.checked = true;
+            }
+            
+            // Password visibility toggle
+            togglePasswordBtn.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                // Toggle icon
+                const icon = this.querySelector('i');
+                if (type === 'password') {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                } else {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            });
+            
+            // Real-time validation
+            emailInput.addEventListener('blur', validateEmail);
+            passwordInput.addEventListener('blur', validatePassword);
+            
+            function validateEmail() {
+                const email = emailInput.value.trim();
+                const feedback = emailInput.parentNode.nextElementSibling;
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                
+                if (!emailRegex.test(email)) {
+                    setInvalid(emailInput, feedback, 'Please enter a valid email address');
+                    return false;
+                } else {
+                    setValid(emailInput, feedback);
+                    return true;
+                }
+            }
+            
+            function validatePassword() {
+                const password = passwordInput.value;
+                const feedback = passwordInput.parentNode.nextElementSibling;
+                
+                if (password.length < 1) {
+                    setInvalid(passwordInput, feedback, 'Please enter your password');
+                    return false;
+                } else {
+                    setValid(passwordInput, feedback);
+                    return true;
+                }
+            }
+            
+            function setInvalid(input, feedback, message) {
+                input.classList.add('is-invalid');
+                input.classList.remove('is-valid');
+                feedback.textContent = message;
+            }
+            
+            function setValid(input, feedback) {
+                input.classList.add('is-valid');
+                input.classList.remove('is-invalid');
+                feedback.textContent = '';
+            }
+            
+            // Form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validate all fields
+                const isEmailValid = validateEmail();
+                const isPasswordValid = validatePassword();
+                
+                // If all fields are valid, submit the form
+                if (isEmailValid && isPasswordValid) {
+                    // Show loading state
+                    loginBtn.classList.add('btn-loading');
+                    
+                    // Save email if remember me is checked
+                    if (rememberMeInput.checked) {
+                        localStorage.setItem('rememberedEmail', emailInput.value);
+                    } else {
+                        localStorage.removeItem('rememberedEmail');
+                    }
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        loginBtn.classList.remove('btn-loading');
+                        
+                        // Show success modal
+                        successModal.show();
+                        
+                        // Reset form
+                        loginForm.reset();
+                        document.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                            el.classList.remove('is-valid', 'is-invalid');
+                        });
+                    }, 2000);
+                }
+            });
+            
+            // Social login buttons
+            socialButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const platform = this.getAttribute('data-platform');
+                    showToast(`Redirecting to ${platform} login...`, 'info');
+                    
+                    // In a real application, this would redirect to the OAuth provider
+                    setTimeout(() => {
+                        showToast(`${platform} login would be implemented here`, 'info');
+                    }, 1500);
+                });
+            });
+            
+            // Forgot password link
+            document.querySelector('a[href="#"]').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('Password reset functionality would be implemented here', 'info');
+            });
+            
+            // Toast notification function
+            function showToast(message, type = 'info') {
+                const toastContainer = document.querySelector('.toast-container');
+                const toastId = 'toast-' + Date.now();
+                
+                const toastHTML = `
+                    <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="toast-header">
+                            <i class="fas fa-${type === 'success' ? 'check-circle text-success' : type === 'error' ? 'exclamation-circle text-danger' : 'info-circle text-primary'} me-2"></i>
+                            <strong class="me-auto">EventHub</strong>
+                            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                    </div>
+                `;
+                
+                toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+                
+                const toastElement = document.getElementById(toastId);
+                const toast = new bootstrap.Toast(toastElement);
+                toast.show();
+                
+                // Remove toast element after it's hidden
+                toastElement.addEventListener('hidden.bs.toast', function() {
+                    toastElement.remove();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
